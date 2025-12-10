@@ -1,0 +1,210 @@
+--// RED CHAOS UI + TOGGLE + SMALLER BUTTONS + TITLE NAME
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+local function waitForChar()
+	local char = player.Character or player.CharacterAdded:Wait()
+	return char, char:WaitForChild("HumanoidRootPart")
+end
+
+local char, hrp = waitForChar()
+
+_G.SavedSpawn = _G.SavedSpawn or hrp.CFrame
+
+local normalSavedPos = nil
+
+
+
+--------------------------------------------------------------------
+-- MAIN GUI
+--------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "artics instant steal 😈"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+
+
+--------------------------------------------------------------------
+-- TOGGLE BUTTON (DRAGGABLE)
+--------------------------------------------------------------------
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0, 38, 0, 38)
+toggle.Position = UDim2.new(0.03, 0, 0.4, 0)
+toggle.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+toggle.Text = ""
+toggle.AutoButtonColor = false
+toggle.Parent = gui
+
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(1, 0)
+
+local toggleStroke = Instance.new("UIStroke", toggle)
+toggleStroke.Color = Color3.fromRGB(255, 60, 60)
+toggleStroke.Thickness = 2
+
+-- Draggable Toggle
+toggle.Active = true
+toggle.Draggable = true
+
+
+
+--------------------------------------------------------------------
+-- MAIN FRAME (RED UI)
+--------------------------------------------------------------------
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 210, 0, 175)
+frame.Position = UDim2.new(0.05, 45, 0.4, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+frame.BorderSizePixel = 0
+frame.Visible = true
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(255, 30, 30)
+
+
+
+--------------------------------------------------------------------
+-- GUI TITLE (THE NAME YOU WANTED)
+--------------------------------------------------------------------
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 26)
+title.Position = UDim2.new(0, 0, 0, -2)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(255, 120, 120)
+title.Text = "artics instant steal 😈"
+title.Parent = frame
+
+
+
+--------------------------------------------------------------------
+-- BUTTON CONSTRUCTOR (SMALLER BUTTONS)
+--------------------------------------------------------------------
+local function makeButton(text, y)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, -20, 0, 26)
+	b.Position = UDim2.new(0, 10, 0, y)
+	b.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+	b.BorderSizePixel = 0
+	b.Font = Enum.Font.GothamBold
+	b.TextScaled = true
+	b.TextColor3 = Color3.fromRGB(255, 200, 200)
+	b.Text = text
+
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+
+	local s = Instance.new("UIStroke", b)
+	s.Color = Color3.fromRGB(255, 50, 50)
+	s.Thickness = 1
+
+	b.Parent = frame
+	return b
+end
+
+
+
+--------------------------------------------------------------------
+-- BUTTONS
+--------------------------------------------------------------------
+local opInstantSteal = makeButton("OP Instant Steal", 32)
+local tpForward = makeButton("TP Forward", 65)
+
+local instantSteal = makeButton("Instant Steal", 100)
+local instantStealPos = makeButton("Instant Steal Pos", 133)
+
+
+
+--------------------------------------------------------------------
+-- OP INSTANT STEAL
+--------------------------------------------------------------------
+opInstantSteal.MouseButton1Click:Connect(function()
+	local char, hrp = waitForChar()
+	local returnPos = hrp.CFrame
+
+	if _G.SavedSpawn then
+		hrp.CFrame = _G.SavedSpawn
+	end
+
+	task.wait(0.30)
+
+	hrp.CFrame = returnPos
+end)
+
+
+
+--------------------------------------------------------------------
+-- NORMAL INSTANT STEAL POS SAVE
+--------------------------------------------------------------------
+instantStealPos.MouseButton1Click:Connect(function()
+	local char, hrp = waitForChar()
+	normalSavedPos = hrp.CFrame
+	print("Instant Steal Pos Saved!")
+end)
+
+
+
+--------------------------------------------------------------------
+-- NORMAL INSTANT STEAL
+--------------------------------------------------------------------
+instantSteal.MouseButton1Click:Connect(function()
+	if not normalSavedPos then
+		warn("No instant steal pos saved!")
+		return
+	end
+
+	local char, hrp = waitForChar()
+
+	hrp.CFrame = normalSavedPos
+
+	task.wait(0.35)
+end)
+
+
+
+--------------------------------------------------------------------
+-- TP FORWARD
+--------------------------------------------------------------------
+tpForward.MouseButton1Click:Connect(function()
+	local char, hrp = waitForChar()
+	local forward = hrp.CFrame.LookVector * 15
+	hrp.CFrame = hrp.CFrame + forward
+end)
+
+
+
+--------------------------------------------------------------------
+-- TOGGLE ANIMATION
+--------------------------------------------------------------------
+local open = true
+
+local tweenIn = TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Sine), {
+	Size = UDim2.new(0, 210, 0, 175),
+	BackgroundTransparency = 0
+})
+
+local tweenOut = TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Sine), {
+	Size = UDim2.new(0, 210, 0, 0),
+	BackgroundTransparency = 1
+})
+
+toggle.MouseButton1Click:Connect(function()
+	open = not open
+
+	if open then
+		frame.Visible = true
+		tweenIn:Play()
+	else
+		tweenOut:Play()
+		task.wait(0.25)
+		frame.Visible = false
+	end
+end)
